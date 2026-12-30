@@ -464,7 +464,18 @@ file_put_contents($dist . '/_redirects', <<<'TXT'
 /hubs/marketing-consultants  /hubs/  301
 /keywords/*  /keywords/  301
 TXT);
-file_put_contents($dist . '/404.html', '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Not found | iComply Professional Services</title><link rel="stylesheet" href="/assets/css/site.css"></head><body><p>Page not found. <a href="/">Home</a> · <a href="/contact/">Enquire</a></p></body></html>');
+$lost = ps_render_document([
+    'title' => 'Page not found | ' . (string) ps_config()['brand'],
+    'description' => 'That page has moved or does not exist.',
+    'canonical' => rtrim((string) ps_config()['site_url'], '/') . '/',
+    'path' => '/404.html',
+    'body_html' => '<p>That page has moved or does not exist. Try one of these, or tell us what you need and we will point you to the right professional.</p><ul><li><a href="/hubs/">Find a professional</a></li><li><a href="/keywords/">Popular searches</a></li><li><a href="/areas/">Areas</a></li><li><a href="/contact/">Get a free quote</a></li></ul>',
+    'jsonld' => [],
+    'og_image' => ps_default_og_image(),
+]);
+$lost = (string) preg_replace('~<link rel="canonical"[^>]*>~', '', $lost);
+$lost = str_replace('>404.html<', '>Page not found<', $lost);
+file_put_contents($dist . '/404.html', $lost);
 
 $report = [
     'brand' => $cfg['brand'],

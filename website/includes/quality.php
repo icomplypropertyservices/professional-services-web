@@ -59,7 +59,8 @@ function ps_quality_errors(string $html, string $path): array
     if (!str_contains($html, 'Professional Services')) {
         $errors[] = 'professional services name missing';
     }
-    if (stripos($html, 'icomplypropertyservices.co.uk') !== false) {
+    // the group links in the footer are the one place it may appear (Jack, 30 Dec 2026: link all the sites together)
+    if (stripos((string) preg_replace('~<h3>The iComply group</h3>.*?</ul>~s', '', $html), 'icomplypropertyservices.co.uk') !== false) {
         $errors[] = 'property domain leaked';
     }
     return $errors;
