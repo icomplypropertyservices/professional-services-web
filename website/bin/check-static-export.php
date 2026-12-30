@@ -103,7 +103,7 @@ foreach ($samples as $path) {
     if (!str_contains($html, 'iComply Professional Services')) {
         $errors[] = $path . ' brand';
     }
-    if (!str_contains($html, 'icomplyprofessionalservices.co.uk')) {
+    if (!str_contains($html, ps_site_url())) {
         $errors[] = $path . ' domain';
     }
     if (!preg_match('/<article class="page" id="content">(.*)<\/article>/s', $html, $m)) {

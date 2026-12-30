@@ -11,7 +11,8 @@
 
 [build.environment]
   PHP_VERSION = "8.3"
-  SITE_URL = "https://icomplyprofessionalservices.co.uk"
+  # Must be an address that loads. Change to https://icomplyprofessionalservices.co.uk once that domain is bought and connected.
+  SITE_URL = "https://icomply-professional-services.netlify.app"
   # Review-first: no ×place matrix pages on preview until content is approved.
   XPLACE_TOWN_LIMIT = "0"
   NETLIFY_SITE_ID = "dc86da59-3989-4b57-bac1-d214b9ca2072"

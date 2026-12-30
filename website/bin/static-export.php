@@ -488,4 +488,18 @@ $report = [
 ];
 file_put_contents($dist . '/export-report.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 
+// Until the brand domain is connected, no page may give it as its address: it does not load.
+if (!str_contains(ps_site_url(), 'icomplyprofessionalservices.co.uk')) {
+    $walk = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dist, FilesystemIterator::SKIP_DOTS));
+    foreach ($walk as $f) {
+        if ($f->getExtension() === 'html') {
+            $h = (string) file_get_contents($f->getPathname());
+            $n = str_replace('https://icomplyprofessionalservices.co.uk', ps_site_url(), $h);
+            if ($n !== $h) {
+                file_put_contents($f->getPathname(), $n);
+            }
+        }
+    }
+}
+
 echo 'Done. Pages ' . array_sum($counts) . ' min words ' . $report['min_body_words'] . " core {$counts['core']} hubs {$counts['hubs']} keywords {$counts['keywords']}\n";
