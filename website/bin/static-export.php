@@ -129,7 +129,7 @@ foreach ($hubFiles as $file) {
 
 $contactExtra = '<h2 id="enquire">Get a free quote</h2>'
     . '<p>Tell us what you need. We match you with a suitable UK professional. Free to enquire — no obligation to accept a quote.</p>'
-    . '<form class="enquire-form" name="enquire" method="POST" action="/contact/" data-netlify="true" netlify-honeypot="bot-field">'
+    . '<form class="enquire-form" name="enquire" method="POST" action="/contact/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">'
     . '<p class="hp"><label>Do not fill <input name="bot-field"></label></p>'
     . '<input type="hidden" name="form-name" value="enquire">'
     . '<label>Your name <input name="name" required autocomplete="name"></label>'
@@ -158,6 +158,10 @@ $contactExtra = '<h2 id="enquire">Get a free quote</h2>'
     . '<option value="planning">Planning ahead</option>'
     . '<option value="flexible">Flexible</option>'
     . '</select></label>'
+    . '<p><strong>Photos of the job (optional)</strong></p><p>Up to 3 photos, max 8MB total. You can take a photo with your phone camera.</p>'
+    . '<label>Photo 1 <input type="file" name="photo1" accept="image/*"></label>'
+    . '<label>Photo 2 <input type="file" name="photo2" accept="image/*"></label>'
+    . '<label>Photo 3 <input type="file" name="photo3" accept="image/*"></label>'
     . '<label><input type="checkbox" name="consent" required> I agree you may store this enquiry to match me with a suitable professional and reply about a quote (POA).</label>'
     . '<button type="submit">Get a free quote</button>'
     . '</form>'
@@ -438,6 +442,20 @@ foreach ($locs as $loc) {
 $sitemap .= '</urlset>' . "\n";
 file_put_contents($dist . '/sitemap.xml', $sitemap);
 file_put_contents($dist . '/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: " . ps_site_url() . '/sitemap.xml' . "\n");
+// llms.txt: a plain summary for AI tools. Uses the address the site really answers on (Netlify sets URL), not the canonical domain, which is not registered yet.
+$live = rtrim(str_replace('http://', 'https://', (string) (getenv('URL') ?: 'https://icomply-professional-services.netlify.app')), '/');
+$llms = "# iComply Professional Services\n\n> A free matching service for the UK. Tell us what you need and we introduce you to a suitable solicitor, accountant, dentist, private GP, adviser, broker or other professional. We make introductions only: the practice gives the advice and quotes you directly.\n\n"
+    . "Phone and WhatsApp: 07517 806082. Email: icomplypropertyservices@gmail.com.\n\n## Professions\n";
+foreach ($hubSlugs as $slug) {
+    if (preg_match('/^#\s+(.+)$/m', (string) file_get_contents($root . '/pages/hubs/' . $slug . '.md'), $mm)) {
+        $name = trim(explode(' | ', $mm[1])[0]);
+    } else {
+        $name = ucwords(str_replace('-', ' ', $slug));
+    }
+    $llms .= '- [' . $name . '](' . $live . '/hubs/' . $slug . "/)\n";
+}
+$llms .= "\n## More\n- [About](" . $live . "/about/)\n- [Areas](" . $live . "/areas/)\n- [Contact and free quote](" . $live . "/contact/)\n";
+file_put_contents($dist . '/llms.txt', $llms);
 file_put_contents($dist . '/_redirects', <<<'TXT'
 /pages/contact    /contact/    301
 /pages/keywords/*  /keywords/  301
