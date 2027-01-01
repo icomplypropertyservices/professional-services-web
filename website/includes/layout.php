@@ -11,7 +11,7 @@ function ps_breadcrumbs(string $path): array
         'contact' => 'Contact',
         'areas' => 'Areas',
         'hubs' => 'Find a professional',
-        'keywords' => 'Services',
+        'keywords' => 'Popular searches',
     ];
     foreach ($parts as $i => $part) {
         $acc .= '/' . $part;
@@ -76,7 +76,7 @@ function ps_org_jsonld(): array
         'telephone' => (string) $cfg['phone_e164'],
         'email' => (string) $cfg['email'],
         'areaServed' => 'GB',
-        'priceRange' => 'POA',
+        
         'address' => [
             '@type' => 'PostalAddress',
             'streetAddress' => $a['street'],
@@ -122,9 +122,9 @@ function ps_footer_html(string $brand, array $cfg): string
 {
     return '<footer class="site-footer"><div class="footer-inner">'
         . '<div class="footer-brand"><a class="brand" href="/">iComply <span>Professional Services</span></a>'
-        . '<p>We connect UK clients with solicitors, healthcare practices, accountants, advisers and brokers. '
-        . 'Practices receive the introduction. Quotes are <strong>POA</strong>.</p>'
-        . '<p><a class="cta cta-primary" href="/contact/">Get a free quote</a></p></div>'
+        . '<p>We help people across the UK find a professional firm. '
+        . 'Asking is free. The firm gives you its own price.</p>'
+        . '<p><a class="cta cta-primary" href="/contact/">Tell us what you need</a></p></div>'
         . '<div class="footer-grid">'
         . '<div class="footer-col"><h3>Services</h3><ul>'
         . '<li><a href="/hubs/">All professions</a></li>'
@@ -143,7 +143,7 @@ function ps_footer_html(string $brand, array $cfg): string
         . '<div class="footer-col"><h3>Company</h3><ul>'
         . '<li><a href="/">Home</a></li>'
         . '<li><a href="/about/">About</a></li>'
-        . '<li><a href="/hubs/">Profession hubs</a></li>'
+        . '<li><a href="/contact/">Contact</a></li>'
         . '</ul></div>'
         . '<div class="footer-col"><h3>The iComply group</h3><ul><li><a href="https://icomplypropertyservices.co.uk/">iComply Property Services</a></li><li><a href="https://icomply-fire.netlify.app/">Fire &amp; Security</a></li><li><a href="https://icomplygas.netlify.app/">Gas &amp; Heating</a></li><li><a href="https://icomplyasbestos.co.uk/">Asbestos</a></li><li><a href="https://aovsmokecontrol.co.uk/">AOV Smoke Control</a></li><li><a href="https://barrierandgate.co.uk/">Barrier &amp; Gate</a></li><li><a href="https://icomply-ai-services.netlify.app/">AI Services</a></li><li><a href="https://icomply-marketing-services.netlify.app/">Marketing Services</a></li></ul></div>'
         . '<div class="footer-col"><h3>Contact</h3><ul class="footer-contact">'
@@ -151,8 +151,8 @@ function ps_footer_html(string $brand, array $cfg): string
         . '<li><a href="' . ps_h(ps_wa_url()) . '" target="_blank" rel="noopener">WhatsApp us</a></li>'
         . '<li><a href="mailto:' . ps_h((string) $cfg['email']) . '">' . ps_h((string) $cfg['email']) . '</a></li>'
         . '<li><address>' . ps_h((string) $cfg['address']) . '</address></li>'
-        . '<li><a href="/contact/">Enquire — get a free quote</a></li>'
-        . '<li><a href="/contact/">Practice: request clients</a></li>'
+        . '<li><a href="/contact/">Send us a message</a></li>'
+        . '<li><a href="/contact/">For firms: get introductions</a></li>'
         . '</ul></div>'
         . '</div>'
         . '<p class="footer-bottom fine">© iComply Professional Services · ' . ps_h((string) $cfg['address']) . ' · Part of the iComply group.</p>'
@@ -215,36 +215,35 @@ function ps_render_document(array $page): string
         . '<meta property="og:image" content="' . ps_h($ogImage) . '">' . "\n"
         . '<meta property="og:site_name" content="' . ps_h($brand) . '">' . "\n"
         . '<meta name="twitter:card" content="summary_large_image">' . "\n"
-        . '<link rel="icon" href="/assets/images/hero-workshop.jpg" type="image/jpeg">' . "\n"
+        . '<link rel="icon" href="/assets/images/icon.svg" type="image/svg+xml">' . "\n"
         . '<link rel="stylesheet" href="/assets/css/site.css">' . "\n"
         . ps_jsonld_script(ps_jsonld_with_org($jsonld)) . "\n"
         . '</head>' . "\n"
         . '<body>' . "\n"
         . '<a class="skip" href="#content">Skip to content</a>' . "\n"
-        . '<div class="preview-bar">Free matching with UK professionals · Quotes are POA · <a href="' . ps_h(ps_tel_url()) . '">' . ps_h((string) $cfg['phone_display']) . '</a></div>' . "\n"
+        . '<div class="preview-bar" role="region" aria-label="Phone number">Free help finding a UK professional · <a href="' . ps_h(ps_tel_url()) . '">' . ps_h((string) $cfg['phone_display']) . '</a></div>' . "\n"
         . '<header class="site-header"><div class="header-inner">'
         . '<a class="brand" href="/">iComply <span>Professional Services</span></a>'
         . '<nav class="nav" aria-label="Primary">' . $navHtml
         . '<a class="nav-contact" href="' . ps_h(ps_tel_url()) . '">Call ' . ps_h((string) $cfg['phone_display']) . '</a>'
         . '<a class="nav-contact nav-wa" href="' . ps_h(ps_wa_url()) . '" target="_blank" rel="noopener">WhatsApp</a>'
-        . '<a class="cta cta-primary" href="/contact/">Get a free quote</a></nav>'
+        . '<a class="cta cta-primary" href="/contact/">Ask us</a></nav>'
         . '</div></header>' . "\n"
         . ps_breadcrumb_html($path) . "\n"
-        . '<article class="page" id="content">' . "\n"
+        . '<main id="main"><article class="page" id="content">' . "\n"
         . '<h1>' . ps_h($h1) . '</h1>' . "\n"
         . $page['body_html'] . "\n"
         . '<aside class="convert-band" aria-label="Request an introduction">'
-        . '<div class="convert-copy"><strong>Need a professional — or client introductions?</strong>'
-        . '<p>Tell us what you need and where. We connect UK clients with suitable practices. Quotes are POA.</p>'
-        . '<ul class="trust-points"><li>End-client introductions</li><li>POA after discovery</li><li>Practices stay regulated providers</li></ul></div>'
+        . '<div class="convert-copy"><strong>Not sure who you need?</strong>'
+        . '<p>Tell us the problem in your own words and we will point you to the right kind of professional.</p>'
+        . '<ul class="trust-points"><li>Free to ask</li><li>No obligation</li><li>UK-wide</li></ul></div>'
         . '<div class="convert-actions">'
-        . '<a class="cta cta-primary" href="/contact/">Get a free quote</a>'
+        . '<a class="cta cta-primary" href="/contact/">Tell us what you need</a>'
         . '<a class="cta cta-wa" href="' . ps_h(ps_wa_url('Hi iComply Professional Services, I need help finding a professional')) . '" target="_blank" rel="noopener">WhatsApp us</a>'
-        . '<a class="cta cta-secondary" href="/contact/">Practice: request clients</a>'
         . '</div></aside>' . "\n"
-        . '</article>' . "\n"
+        . '</article></main>' . "\n"
         . ps_footer_html($brand, $cfg) . "\n"
-        . '<div class="mobile-cta"><a class="cta cta-primary" href="/contact/">Get a free quote</a></div>' . "\n"
+        . '<div class="mobile-cta" role="region" aria-label="Quick contact"><a class="cta cta-primary" href="/contact/">Tell us what you need</a></div>' . "\n"
         . '<a href="' . ps_h(ps_wa_url('Hi iComply Professional Services, I need help finding a professional')) . '" class="wa-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">WhatsApp</a>' . "\n"
         . '<script src="/assets/js/site.js" defer></script>' . "\n"
         . '</body></html>' . "\n";

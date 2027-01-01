@@ -71,12 +71,12 @@ function ps_inline(string $text, int &$imageCounter): string
         $alt = trim($m[1]);
         // Keyword pages pick their own branded JPG; core pages keep the rotation.
         $wanted = trim($m[2]);
-        $src = (!empty($GLOBALS['ps_honor_image_src']) && preg_match('#^/assets/images/[a-z0-9-]+\.jpg$#', $wanted)
-            && is_file(PS_ROOT . $wanted))
-            ? $wanted
-            : ps_placeholder_src($imageCounter);
+        $src = is_file(PS_ROOT . $wanted) ? $wanted : ps_placeholder_src($imageCounter);
         $imageCounter++;
-        $tokens[] = '<img src="' . ps_h($src) . '" alt="' . ps_h($alt) . '" width="1200" height="675">';
+        $b = substr($src, 0, -4);
+        // say what the picture shows
+        $alt = ['hero-workshop' => 'A meeting table with papers and a tablet', 'healthcare-consult' => 'A stethoscope on a desk in a consulting room', 'finance-desk' => 'A ledger, folders and a laptop showing charts', 'insurance-advisory' => 'Folders, house keys and a model house on a table'][basename($b)] ?? $alt;
+        $tokens[] = '<img src="' . ps_h($b) . '-1280.webp" srcset="' . ps_h($b) . '-640.webp 640w, ' . ps_h($b) . '-1280.webp 1280w" sizes="(max-width:900px) 92vw, 1100px" alt="' . ps_h($alt) . '" width="1280" height="720"' . ($imageCounter > 1 ? ' loading="lazy"' : '') . ' decoding="async">';
         return "\x00TOK" . (count($tokens) - 1) . "\x00";
     }, $text) ?? $text;
     $text = preg_replace_callback('/\[([^\]]+)\]\(([^)]+)\)/', function (array $m) use (&$tokens): string {

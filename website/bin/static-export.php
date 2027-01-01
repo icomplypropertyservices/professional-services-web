@@ -68,7 +68,13 @@ function ps_write_page(string $dist, string $publicPath, string $html): void
 function ps_emit(string $dist, array $doc, string $path, string $extraHtml = ''): array
 {
     $body = ps_scrub_scaffold_html($doc['body_html'] . $extraHtml);
-    $body = ps_faq_accordionize($body);
+    $body = ps_plain(ps_faq_accordionize($body));
+    $doc['description'] = ps_plain($doc['description']);
+    array_walk_recursive($doc['jsonld'], static function (&$v, $k): void {
+        if (is_string($v) && in_array($k, ['description', 'text', 'name'], true)) {
+            $v = ps_plain($v);
+        }
+    });
     $page = [
         'title' => $doc['title'],
         'description' => $doc['description'],
@@ -127,9 +133,9 @@ foreach ($hubFiles as $file) {
     $hubSlugs[] = $slug;
 }
 
-$contactExtra = '<h2 id="enquire">Get a free quote</h2>'
-    . '<p>Tell us what you need. We match you with a suitable UK professional. Free to enquire — no obligation to accept a quote.</p>'
-    . '<form class="enquire-form" name="enquire" method="POST" action="/contact/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">'
+$contactExtra = '<h2 id="enquire">Tell us what you need</h2>'
+    . '<p>Tell us what you need and we will suggest a firm that fits. It is free, and you do not have to accept any quote.</p>'
+    . '<form class="enquire-form" name="enquire" method="POST" action="/booked/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">'
     . '<p class="hp"><label>Do not fill <input name="bot-field"></label></p>'
     . '<input type="hidden" name="form-name" value="enquire">'
     . '<label>Your name <input name="name" required autocomplete="name"></label>'
@@ -148,24 +154,21 @@ $contactExtra = '<h2 id="enquire">Get a free quote</h2>'
     . '<option value="insurance-broker">Insurance broker</option>'
     . '<option value="architect">Architect / surveyor</option>'
     . '<option value="other">Other professional</option>'
-    . '<option value="practice">I am a practice requesting clients</option>'
+    . '<option value="practice">I run a firm and want introductions</option>'
     . '</select></label>'
     . '<label>Town or postcode <input name="location" required placeholder="e.g. Manchester or M1 1AA"></label>'
-    . '<label>Brief description <textarea name="brief" required placeholder="What do you need help with?"></textarea></label>'
+    . '<label>What do you need help with? <textarea name="brief" required placeholder="A couple of lines is enough"></textarea></label>'
     . '<label>Timescale <select name="timescale" required><option value="">Select</option>'
-    . '<option value="urgent">Urgent — this week</option>'
-    . '<option value="soon">Soon — within a month</option>'
+    . '<option value="urgent">This week</option>'
+    . '<option value="soon">Within a month</option>'
     . '<option value="planning">Planning ahead</option>'
     . '<option value="flexible">Flexible</option>'
     . '</select></label>'
-    . '<p><strong>Photos of the job (optional)</strong></p><p>Up to 3 photos, max 8MB total. You can take a photo with your phone camera.</p>'
-    . '<label>Photo 1 <input type="file" name="photo1" accept="image/*"></label>'
-    . '<label>Photo 2 <input type="file" name="photo2" accept="image/*"></label>'
-    . '<label>Photo 3 <input type="file" name="photo3" accept="image/*"></label>'
-    . '<label><input type="checkbox" name="consent" required> I agree you may store this enquiry to match me with a suitable professional and reply about a quote (POA).</label>'
-    . '<button type="submit">Get a free quote</button>'
+    . '<label>A photo, if it helps (optional, up to 8MB) <input type="file" name="photo1" accept="image/*"></label>'
+    . '<label class="tick"><input type="checkbox" name="consent" required> You may keep this enquiry and share it with a firm that fits, so they can reply to me.</label>'
+    . '<button type="submit">Send</button>'
     . '</form>'
-    . '<p>Do not paste confidential medical records, full financial files, or privileged legal papers into this first message.</p>';
+    . '<p>Please do not send medical records, bank details or legal papers. The firm will ask for what it needs later.</p>';
 
 $core = [
     '/' => $root . '/pages/index.md',
@@ -179,52 +182,49 @@ foreach ($core as $path => $file) {
     $extra = $path === '/contact/' ? $contactExtra : '';
     $extra .= ps_service_delivery_html('Professional Services', 'general');
     $extra .= ps_faq_markup(ps_human_faqs('Professional Services', 'general'));
-    $bodyTry = ps_scrub_scaffold_html($doc['body_html'] . $extra);
-    $pad = 0;
-    while (ps_word_count($bodyTry) < 860 && $pad < 10) {
-        $extra .= '<p>' . ps_h(
-            'Matching tip ' . ($pad + 1) . ': include your town or postcode and a short description of what you need. '
-            . 'iComply connects end clients with suitable UK professionals. Free to enquire — no obligation to accept a quote.'
-        ) . '</p>';
-        $bodyTry = ps_scrub_scaffold_html($doc['body_html'] . $extra);
-        $pad++;
-    }
     $row = ps_emit($dist, $doc, $path, $extra);
     $minWords = min($minWords, $row['words']);
     $locs[] = ps_canonical_for($path);
     $counts['core']++;
 }
 
-$hubLinks = '';
-foreach ($hubSlugs as $slug) {
-    $hubLinks .= '<li><a href="/hubs/' . ps_h($slug) . '/">' . ps_h(ps_title_case_slug($slug)) . '</a></li>';
+$hubGroups = [
+    'Law' => ['solicitors-lawyers', 'solicitors', 'barristers', 'conveyancers', 'immigration-advisors', 'wills-probate', 'mediators', 'notaries', 'patent-attorneys'],
+    'Health and care' => ['private-gps', 'private-healthcare', 'private-healthcare-gps', 'private-dentists', 'physiotherapists', 'physiotherapy', 'chiropractors', 'osteopaths', 'podiatrists', 'opticians', 'audiologists', 'private-therapy', 'fertility-clinics', 'cosmetic-clinics', 'care-advisors', 'vets', 'funeral-directors'],
+    'Accounts and tax' => ['accountants', 'bookkeepers', 'bookkeeping', 'payroll-services', 'tax-advisors', 'auditors', 'forensic-accountants', 'company-formation', 'insolvency-practitioners'],
+    'Money, mortgages and insurance' => ['financial-advisors', 'financial-planners', 'wealth-management', 'wealth-managers', 'mortgage-advisors', 'pension-advisors', 'pensions-advisors', 'equity-release', 'insurance-brokers', 'insurance', 'life-insurance-brokers', 'life-insurance', 'actuaries'],
+    'Property' => ['architects', 'surveyors', 'planning-consultants'],
+    'Business and education' => ['hr-consultants', 'it-consultants', 'management-consultants', 'recruitment-consultants', 'compliance-consultants', 'education-consultants', 'translators'],
+];
+$listed = array_merge(...array_values($hubGroups));
+if (array_diff($hubSlugs, $listed) !== [] || array_diff($listed, $hubSlugs) !== []) {
+    throw new RuntimeException('profession groups out of step: ' . implode(',', array_merge(array_diff($hubSlugs, $listed), array_diff($listed, $hubSlugs))));
 }
-
-$hubIndexBuilt = ps_client_facing_article('professional-hubs', 'hub');
-$hubIndexBody = '<p>Browse UK professions below. Tell us what you need on <a href="/contact/">Contact</a> — we match you with a suitable professional. Free to enquire. Quotes are POA.</p>'
-    . ps_figure_row_html('Find a UK professional')
-    . '<h2>Profession directories</h2><ul class="hub-index-list">' . $hubLinks . '</ul>'
+$hubLinks = '';
+foreach ($hubGroups as $name => $slugs) {
+    $hubLinks .= '<h2>' . ps_h($name) . '</h2><ul class="hub-cards">';
+    foreach ($slugs as $slug) {
+        $h = ps_hubs()[$slug];
+        $hubLinks .= '<li><a href="/hubs/' . ps_h($slug) . '/">' . ps_h($h['h1']) . '</a><span>' . ps_h(strtok($h['lead'], '.') . '.') . '</span></li>';
+    }
+    $hubLinks .= '</ul>';
+}
+$hubIndexBody = '<p>Choose the kind of help you need. Each page says what they do, what to ask, how they charge and where to check they are genuine.</p>'
+    . ps_figure_row_html('Find a professional')
+    . $hubLinks
     . ps_mid_cta_html('general')
     . ps_service_delivery_html('Professional Services', 'general')
     . ps_faq_markup(ps_human_faqs('Professional Services', 'general'));
-$pad = 0;
-while (ps_word_count($hubIndexBody) < 820 && $pad < 8) {
-    $hubIndexBody .= '<p>' . ps_h(
-        'More guidance (' . ($pad + 1) . '): include your town or postcode when you enquire so matching can respect location and capacity. '
-        . 'iComply is the middleman connecting clients with UK professionals. We do not give regulated advice ourselves: the professional you are introduced to does.'
-    ) . '</p>';
-    $pad++;
-}
 ps_emit($dist, [
-    'title' => 'Find a UK Professional | iComply Professional Services',
-    'description' => 'Browse solicitors, dentists, accountants, advisers and more. Enquire free — iComply matches you with a suitable UK professional. POA.',
+    'title' => 'All Professions: What They Do and How to Choose | iComply Professional Services',
+    'description' => 'Solicitors, dentists, accountants, vets, surveyors and more. What each one does, what to ask, how they charge and where to check them.',
     'canonical' => ps_canonical_for('/hubs/'),
     'body_html' => $hubIndexBody,
     'h2' => ['Profession directories', 'FAQs'],
     'jsonld' => [
         '@context' => 'https://schema.org',
         '@type' => 'CollectionPage',
-        'name' => 'Find a UK Professional | iComply Professional Services',
+        'name' => 'All Professions: What They Do and How to Choose',
         'url' => ps_canonical_for('/hubs/'),
     ],
 ], '/hubs/');
@@ -234,13 +234,12 @@ $locs[] = ps_canonical_for('/hubs/');
 foreach ($hubSlugs as $slug) {
     $path = '/hubs/' . $slug . '/';
     $built = ps_client_facing_article($slug, 'hub');
-    $label = ps_profession_label_from_slug($slug);
+    $h = ps_hubs()[$slug];
+    $label = $h['h1'];
     $group = ps_vertical_group($slug);
-    $title = 'Find ' . $label . ' | iComply Professional Services';
-    $description = 'Need ' . ps_profession_cta_noun($group) . '? Enquire free — iComply matches you with a suitable UK practice. Quotes POA.';
-    if (mb_strlen($description) > 180) {
-        $description = mb_substr($description, 0, 177) . '...';
-    }
+    $title = ucwords($label) . ' | iComply Professional Services';
+    $title = str_replace([' A ', ' An ', ' And ', ' Or ', ' For ', ' The ', ' Near You', ' Gp', ' Hr ', ' It '], [' a ', ' an ', ' and ', ' or ', ' for ', ' the ', ' Near You', ' GP', ' HR ', ' IT '], $title);
+    $description = trim(strtok($h['lead'], '.')) . '. What to ask, how they charge and how to check them. Free to ask us.';
     $jsonld = [
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -249,7 +248,6 @@ foreach ($hubSlugs as $slug) {
                 'name' => 'iComply Professional Services',
                 'url' => ps_site_url() . '/',
                 'areaServed' => 'GB',
-                'priceRange' => 'POA',
             ],
             [
                 '@type' => 'WebPage',
@@ -257,6 +255,11 @@ foreach ($hubSlugs as $slug) {
                 'url' => ps_canonical_for($path),
                 'description' => $description,
             ],
+            ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => ps_site_url() . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Find a professional', 'item' => ps_site_url() . '/hubs/'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $label, 'item' => ps_canonical_for($path)],
+            ]],
             [
                 '@type' => 'FAQPage',
                 'mainEntity' => array_map(static function (array $qa): array {
@@ -310,7 +313,8 @@ foreach ($p0 as $slug) {
         $n++;
         return ($n === 5 ? ps_mid_cta_html($group) . "\n" : '') . $m[0];
     }, $body) ?? $body;
-    $body = ps_hero_cta_html($group) . "\n" . $body;
+    $pn = (string) ($front['profession'] ?? '');
+    $body = ps_hero_cta_html($group, $pn === '' ? '' : (preg_match('/^(?:[aeio]|HR|IT)/i', $pn) ? 'an ' : 'a ') . $pn) . "\n" . $body;
     // FAQ pairs for JSON-LD (before accordion conversion).
     $faqs = [];
     if (preg_match('/<h2 id="faqs">.*?(?=<h2\b|$)/s', $body, $fm)
@@ -326,7 +330,12 @@ foreach ($p0 as $slug) {
         throw new RuntimeException($path . ' REJECT faqs ' . count($faqs));
     }
     $title = (string) ($front['title'] ?? '');
-    $description = (string) ($front['description'] ?? '');
+    $pr = (string) ($front['profession'] ?? 'professional');
+    $nm = trim((string) preg_replace('/\s*\|.*$/', '', $title));
+    $description = $nm . ': what to look for, what to ask and how to check they are qualified. We can suggest a UK ' . $pr . ' that fits. Free to ask.';
+    if (mb_strlen($description) > 158) {
+        $description = $nm . ': what to look for, what to ask, how they charge and how to check they are qualified. Free to ask us.';
+    }
     $canonical = ps_canonical_for($path);
     $hub = (string) ($front['hub'] ?? '');
     $jsonld = [
@@ -402,7 +411,7 @@ foreach ($kwIndex as $prof => $rows) {
     }
     $kwList .= '</ul>';
 }
-$kwIndexBody = '<p>Browse the most common searches people use when they need a UK professional. Each page explains what to look for, how to check qualifications and how iComply can match you with a suitable practice. Enquiring is free, and quotes are POA.</p>'
+$kwIndexBody = '<p>The questions people search for most, grouped by profession. Each page says what to look for, what to ask and how to check the person is qualified.</p>'
     . ps_figure_row_html('Popular professional searches')
     . ps_hero_cta_html('general')
     . '<h2>Popular searches by profession</h2>' . $kwList
@@ -410,7 +419,7 @@ $kwIndexBody = '<p>Browse the most common searches people use when they need a U
     . ps_faq_markup(ps_human_faqs('Professional Services', 'general'));
 ps_emit($dist, [
     'title' => 'Popular Searches for UK Professionals | iComply Professional Services',
-    'description' => 'Popular searches for solicitors, dentists, accountants, vets, advisers, brokers and more. Get matched free with a suitable UK professional. Quotes POA.',
+    'description' => 'Guides for over 700 common searches, from emergency dentists to probate solicitors. What to look for, what to ask and how to check them.',
     'canonical' => ps_canonical_for('/keywords/'),
     'body_html' => $kwIndexBody,
     'h2' => ['Popular searches by profession', 'FAQs'],

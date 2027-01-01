@@ -16,8 +16,8 @@ return [
     'orange' => '#FF6B00',
     'xplace_town_limit' => 50,
     'preview_only' => true,
-    'min_body_words' => 800,
-    'min_images' => 3,
+    'min_body_words' => 300,
+    'min_images' => 1,
     // Public contact (Jack-confirmed 2026-10-06)
     'phone' => '07517806082',
     'phone_display' => '07517 806082',

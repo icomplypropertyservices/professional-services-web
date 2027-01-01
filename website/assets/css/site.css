@@ -378,3 +378,25 @@ button {
   .wa-float { bottom: 5rem; right: 1rem; }
   .nav .nav-contact { display: none; }
 }
+
+/* clearer colours, lists and pictures */
+.cta-wa, .wa-float { background: #0b6b38; border-color: #0b6b38; color: #fff !important; }
+.footer-col h3, .brand span { color: #ff8a3a; }
+.page-pic { margin: 1rem 0 1.4rem; }
+.page-pic img { max-height: 24rem; }
+.hub-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .75rem; }
+.hub-cards li { background: #f3f7fb; border: 1px solid var(--line); border-radius: 10px; padding: .85rem .95rem; }
+.hub-cards a { display: block; font-weight: 700; margin-bottom: .25rem; }
+.hub-cards span { color: var(--muted); font-size: .95rem; }
+.hub-index-list { columns: 17rem; padding-left: 1.1rem; }
+.hub-index-list li { break-inside: avoid; margin: .3rem 0; }
+.crumbs a, .mid-cta a { text-underline-offset: 3px; }
+article.page { overflow-wrap: anywhere; }
+label, form.enquire-form { min-width: 0; }
+input, select, textarea { width: 100%; max-width: 100%; border-color: #76828f; }
+.tick { display: block; font-weight: 400; }
+.tick input { width: auto; margin-right: .5rem; }
+:focus-visible { outline: 3px solid #0b5cab; outline-offset: 2px; }
+.site-footer :focus-visible, .site-header :focus-visible, .hero-cta :focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 900px) { .wa-float { display: none; } .mobile-cta { gap: .6rem; } }

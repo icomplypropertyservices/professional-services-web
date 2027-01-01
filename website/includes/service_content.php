@@ -182,99 +182,54 @@ function ps_scrub_scaffold_html(string $html): string
 
 function ps_mid_cta_html(string $group = 'general'): string
 {
-    $need = ps_profession_cta_noun($group);
-    return '<aside class="mid-cta" aria-label="Enquire">'
-        . '<p>Need ' . ps_h($need) . '? Enquire — we connect you with a suitable UK practice.</p>'
-        . '<a class="cta cta-primary" href="/contact/">Enquire — POA</a>'
+    return '<aside class="mid-cta" aria-label="Ask for an introduction">'
+        . '<p>Need ' . ps_h(ps_profession_cta_noun($group)) . '? Tell us what you need and we will suggest a UK firm that fits. Asking is free.</p>'
+        . '<a class="cta cta-primary" href="/contact/">Ask us</a>'
         . '</aside>';
 }
 
-function ps_hero_cta_html(string $group = 'general'): string
+function ps_hero_cta_html(string $group = 'general', string $noun = ''): string
 {
-    $need = ps_profession_cta_noun($group);
-    return '<aside class="hero-cta" aria-label="Primary call to action">'
-        . '<p class="hero-lead">Looking for ' . ps_h($need) . '? Tell us what you need — iComply connects end clients with UK professional firms. Practices receive the lead. Quotes are <strong>POA</strong>.</p>'
+    $need = $noun !== '' ? $noun : ps_profession_cta_noun($group);
+    return '<aside class="hero-cta" aria-label="How we help">'
+        . '<p class="hero-lead">Looking for ' . ps_h($need) . '? Tell us what you need and where you are. We suggest a UK firm that fits, they quote you directly, and you decide. Asking us is free.</p>'
         . '<div class="hero-actions">'
-        . '<a class="cta cta-primary" href="/contact/">Enquire — we connect you</a>'
-        . '<a class="cta cta-secondary" href="/contact/">Practice: request introductions</a>'
+        . '<a class="cta cta-primary" href="/contact/">Tell us what you need</a>'
+        . '<a class="cta cta-secondary" href="' . ps_h(ps_tel_url()) . '">Call ' . ps_h((string) ps_config()['phone_display']) . '</a>'
         . '</div></aside>';
 }
 
-function ps_figure_row_html(string $label): string
+function ps_figure_row_html(string $label, string $group = 'general'): string
 {
-    $alts = [
-        $label . ' — client discussing their need with iComply',
-        $label . ' — professional practice ready for introductions',
-        $label . ' — clear next steps after an enquiry',
-    ];
-    $html = '<div class="figure-row">';
-    for ($i = 0; $i < 3; $i++) {
-        $html .= '<img src="' . ps_h(ps_placeholder_src($i)) . '" alt="' . ps_h($alts[$i]) . '" width="1280" height="720" loading="lazy">';
-    }
-    return $html . '</div>';
+    $pick = ['healthcare' => ['healthcare-consult', 'A stethoscope on a desk in a consulting room'], 'insurance' => ['insurance-advisory', 'Folders, house keys and a model house on a table'], 'finance' => ['finance-desk', 'A ledger, folders and a laptop showing charts'], 'property-prof' => ['insurance-advisory', 'Folders, house keys and a model house on a table'], 'accountancy' => ['finance-desk', 'A ledger, folders and a laptop showing charts']];
+    [$img, $alt] = $pick[$group] ?? ['hero-workshop', 'A meeting table with papers and a tablet'];
+    return '<p class="page-pic"><img src="/assets/images/' . $img . '-1280.webp" srcset="/assets/images/' . $img . '-640.webp 640w, /assets/images/' . $img . '-1280.webp 1280w" sizes="(max-width:900px) 92vw, 1100px" alt="' . ps_h($alt) . '" width="1280" height="720" loading="lazy" decoding="async"></p>';
 }
 
-function ps_human_faqs(string $label, string $group): array
+function ps_human_faqs(string $label, string $group, string $noun = ''): array
 {
-    $need = ps_profession_cta_noun($group);
     return [
-        ['Is it free to use iComply?', 'Submitting an enquiry is free and without obligation. If a practice later quotes you for their professional work, that quote is between you and them. Any commercial arrangement with iComply is discussed separately and stays POA.'],
-        ['How quickly will I hear back?', 'Straightforward enquiries are usually reviewed within a few working days. Mark urgent needs clearly. Response speed also depends on practice capacity in your area.'],
-        ['Are the professionals regulated?', 'The professionals we introduce — such as solicitors, dentists, accountants or authorised advisers — are regulated by their own bodies (for example SRA, GDC or FCA as applicable). iComply itself is the middleman and is not your solicitor, clinician or authorised adviser.'],
-        ['Do I have to accept a quote?', 'No. An introduction is not a contract. You can decline, ask questions, or request another match where capacity allows.'],
-        ['How do I find ' . $need . ' near me?', 'Use the contact form. Tell us what you need, your town or postcode, and your timescale. We match you with a suitable UK practice when fit and capacity allow.'],
-        ['Can a practice join to receive clients?', 'Yes. Practices can enquire with specialty, locations and capacity. Terms are POA after a short conversation.'],
+        ['Does it cost anything to ask?', 'No. Sending us an enquiry is free and you are not tied to anything. If you go ahead with a firm, you pay that firm the fee you agreed with them.'],
+        ['How soon will I hear back?', 'We aim to reply within a few working days. Tell us if it is urgent and ring us as well. How fast the firm can see you depends on how busy they are.'],
+        ['Do you give advice yourselves?', 'No. We make introductions. Legal, medical, tax and financial advice comes from the firm you choose.'],
+        ['Do I have to accept the quote?', 'No. Ask questions, compare it with others, or say no. If the firm is not right for you, tell us and we will look again.'],
+        ['What if nobody near me fits?', 'We will say so. Many firms work by phone or video, so we will ask whether that would suit you.'],
     ];
 }
 
 function ps_service_delivery_html(string $label, string $group = 'general'): string
 {
-    $g = ps_group_label($group);
-    $label = $label !== '' ? $label : 'your practice';
-    $need = ps_profession_cta_noun($group);
-
-    $verticalExtra = match ($group) {
-        'legal' => '<h3>Legal introductions</h3><p>When someone needs ' . ps_h($need) . ' — conveyancing, employment, family, litigation, probate or commercial — we capture the brief and introduce a suitable firm. Practices receive work-ready enquiries. We do not give legal advice to the public.</p><ul><li>Matter-type matching</li><li>Location and capacity checks</li><li>POA path for the firm</li><li>You remain the regulated practice</li></ul>',
-        'healthcare' => '<h3>Healthcare introductions</h3><p>Clients looking for private GP, dental, physio or clinic care enquire here. We connect them with ' . ps_h($g) . ' that have capacity. We do not practise medicine or dentistry.</p><ul><li>Service-type and location matching</li><li>Capacity confirmed before introduction</li><li>POA terms with the practice</li><li>Clinical care stays with the practice</li></ul>',
-        'accountancy' => '<h3>Accountancy introductions</h3><p>Someone needs an accountant for a limited company, self-assessment, bookkeeping or tax — we take the brief and introduce ' . ps_h($label) . ' where it fits.</p><ul><li>Brief: company, sole trader, landlord or personal tax</li><li>Location and sector fit</li><li>Introduction — POA</li><li>You remain the regulated accountant</li></ul>',
-        'finance' => '<h3>Advice-firm introductions</h3><p>Clients searching for mortgage, protection or planning help can enquire. We introduce suitable ' . ps_h($g) . '. We do not provide regulated financial advice to end clients.</p><ul><li>Intent capture</li><li>Authorisation-aware matching</li><li>Lead passed to the firm — POA</li><li>Advice stays with the authorised firm</li></ul>',
-        'insurance' => '<h3>Broker introductions</h3><p>Clients who need cover or a broker review enquire here; we connect them with ' . ps_h($label) . '. Demands-and-needs conversations stay with the broker.</p>',
-        'property-prof' => '<h3>Property-profession introductions</h3><p>For ' . ps_h($label) . ' we match project or instruction intent to practices with capacity.</p>',
-        'consulting' => '<h3>Consultancy introductions</h3><p>For ' . ps_h($label) . ' we introduce client demand to firms that can deliver the advisory work. Scope stays honest; commercials stay POA.</p>',
-        default => '<h3>How matching works</h3><p>For ' . ps_h($label) . ' we translate the client need into a clear brief, check firm fit and capacity, then introduce. Practices get the work.</p>',
-    };
-
-    return '<section class="service-panel" aria-labelledby="services-delivery">'
-        . '<h2 id="services-delivery">How iComply connects clients with ' . ps_h($g) . '</h2>'
-        . '<p>iComply Professional Services is the <strong>middleman</strong>: we help end clients find ' . ps_h($need) . ' and introduce them to suitable <strong>' . ps_h($label) . '</strong>. Enquiring is free; the practice quotes you directly, <strong>POA</strong>.</p>'
-        . '<div class="service-grid">'
-        . '<article class="service-card"><h3>1. Client enquires</h3><p>Someone needs a professional. They tell us the brief, location and urgency.</p></article>'
-        . '<article class="service-card"><h3>2. We qualify</h3><p>We clarify intent and geography so the introduction is useful.</p></article>'
-        . '<article class="service-card"><h3>3. Practice matched</h3><p>We introduce a UK firm with capacity. The practice owns the client relationship.</p></article>'
-        . '<article class="service-card"><h3>4. Quote — POA</h3><p>Commercial terms stay POA. No fake on-page £ price lists.</p></article>'
-        . '<article class="service-card"><h3>5. Handover</h3><p>The regulated firm delivers the service. We do not replace them.</p></article>'
-        . '<article class="service-card"><h3>6. Optional retain</h3><p>Some practices book ongoing introduction capacity — still POA.</p></article>'
-        . '</div>'
-        . '<h3>Typical introduction sequence</h3>'
-        . '<ol class="deploy-steps">'
-        . '<li><strong>Enquire</strong> — client or practice uses the contact form.</li>'
-        . '<li><strong>Brief</strong> — we confirm what good looks like.</li>'
-        . '<li><strong>Match</strong> — capacity, location and specialty checked.</li>'
-        . '<li><strong>Connect</strong> — introduction made; practice takes over.</li>'
-        . '<li><strong>POA confirm</strong> — written assumptions before fees.</li>'
-        . '<li><strong>Follow-up</strong> — light check that the introduction landed.</li>'
-        . '</ol>'
-        . '<p class="service-note">Timelines flex with urgency and capacity. Nothing here is a fixed quote.</p>'
-        . $verticalExtra
-        . '<h3>What practices receive</h3>'
-        . '<ul class="deliverable-list">'
-        . '<li>Qualified end-client demand aligned to their profession</li>'
-        . '<li>Clear brief and location context</li>'
-        . '<li>POA commercial honesty</li>'
-        . '<li>Boundary: the practice remains the regulated provider</li>'
-        . '</ul>'
-        . ps_mid_cta_html($group)
-        . '</section>';
+    $steps = [
+        ['Tell us what you need', 'A couple of lines, your town or postcode, and how soon. Leave out private papers for now.'],
+        ['We suggest a firm', 'We look for one that does that type of work and can take it on.'],
+        ['They quote you', 'The firm contacts you, asks what it needs to know and gives you its price.'],
+        ['You decide', 'Check them on their register, ask questions, then say yes or no.'],
+    ];
+    $html = '<section class="service-panel" aria-labelledby="how-it-works"><h2 id="how-it-works">How it works</h2><div class="service-grid">';
+    foreach ($steps as $i => [$t, $d]) {
+        $html .= '<div class="service-card"><h3>' . ($i + 1) . '. ' . ps_h($t) . '</h3><p>' . ps_h($d) . '</p></div>';
+    }
+    return $html . '</div><p class="service-note">Run a firm and want introductions? <a href="/contact/">Tell us</a> what you do, where, and how many you can take on.</p></section>';
 }
 
 function ps_faq_accordionize(string $html): string
@@ -347,81 +302,103 @@ function ps_faq_markup(array $faqs): string
  *
  * @return array{html:string,h2:list<string>}
  */
+/** One line for each profession in data/hubs/hubs.txt: slug|heading|noun|lead|what they do|what to ask|how they charge|register|good to know */
+function ps_hubs(): array
+{
+    static $hubs = null;
+    if ($hubs === null) {
+        $hubs = [];
+        foreach (ps_read_lines(PS_ROOT . '/data/hubs/hubs.txt') as $line) {
+            $f = explode('|', $line);
+            if (count($f) !== 9) {
+                throw new RuntimeException('hubs.txt line needs 9 parts: ' . $f[0]);
+            }
+            $hubs[$f[0]] = array_combine(['slug', 'h1', 'noun', 'lead', 'does', 'ask', 'fees', 'reg', 'know'], $f);
+        }
+    }
+    return $hubs;
+}
+
+/** Where to check each kind of professional. */
+function ps_register_text(string $key): string
+{
+    $a = static fn (string $u, string $t): string => '<a href="' . $u . '" rel="noopener">' . $t . '</a>';
+    return match ($key) {
+        'sra' => 'In England and Wales, look them up on the ' . $a('https://www.sra.org.uk/solicitors-register', 'Solicitors Register') . '. In Scotland and Northern Ireland, check with that country&rsquo;s Law Society.',
+        'bar' => 'Look for them on the Barristers&rsquo; Register kept by the Bar Standards Board. It shows whether they can take work straight from the public.',
+        'clc' => 'They should be regulated by the Council for Licensed Conveyancers or the Solicitors Regulation Authority. You can search the ' . $a('https://www.sra.org.uk/solicitors-register', 'Solicitors Register') . ' online.',
+        'notary' => 'Notaries in England and Wales are regulated by the Faculty Office, which lists everyone allowed to practise.',
+        'mediator' => 'For family cases, look for a mediator accredited by the Family Mediation Council. For other disputes, ask about their training and professional body.',
+        'iaa' => 'Use the official ' . $a('https://www.gov.uk/find-an-immigration-adviser', 'GOV.UK adviser search') . '. Solicitors can also advise and are on the ' . $a('https://www.sra.org.uk/solicitors-register', 'Solicitors Register') . '.',
+        'wills' => 'If they are a solicitor, check the ' . $a('https://www.sra.org.uk/solicitors-register', 'Solicitors Register') . '. If not, ask which professional body they belong to and what happens if something goes wrong.',
+        'ipreg' => 'Patent attorneys in the UK are regulated by IPReg, which has a public register.',
+        'acc' => 'Anyone can call themselves an accountant. Ask which body they belong to, such as ICAEW, ACCA or CIMA, then check their name on that body&rsquo;s website.',
+        'book' => 'There is no licence for this work, so ask about training, insurance and membership of a body such as the ICB, AAT or CIPP, and who supervises them for money laundering checks.',
+        'tax' => 'Look for a Chartered Tax Adviser, and check the name with the Chartered Institute of Taxation or the Association of Taxation Technicians.',
+        'audit' => 'Statutory auditors must be on the Register of Statutory Auditors. Ask for their registration number.',
+        'ip' => 'They must be licensed. The Insolvency Service keeps a list of insolvency practitioners on GOV.UK.',
+        'fca' => 'Check the firm and the person on the ' . $a('https://register.fca.org.uk/s/', 'Financial Services Register') . ', and ring them on the number shown there.',
+        'gmc' => 'Check the doctor on the ' . $a('https://www.gmc-uk.org/registers', 'GMC registers') . '. In England, clinics should also be registered with the Care Quality Commission. Wales, Scotland and Northern Ireland have their own inspectors.',
+        'hfea' => 'Clinics offering IVF and similar treatment must be licensed by the HFEA. Doctors are on the ' . $a('https://www.gmc-uk.org/registers', 'GMC registers') . '.',
+        'gdc' => 'Every dentist, hygienist and dental nurse must be on the ' . $a('https://olr.gdc-uk.org/', 'General Dental Council registers') . '.',
+        'hcpc' => 'They must be registered. Search by name on the ' . $a('https://www.hcpc-uk.org/check-the-register/', 'HCPC Register') . '.',
+        'gcc' => 'They must be registered with the General Chiropractic Council. You can find its register through the ' . $a('https://professionalstandards.org.uk/check-practitioners/practitioner', 'Professional Standards Authority') . '.',
+        'gosc' => 'They must be registered with the General Osteopathic Council. You can find its register through the ' . $a('https://professionalstandards.org.uk/check-practitioners/practitioner', 'Professional Standards Authority') . '.',
+        'hear' => 'Hearing aid dispensers must be on the ' . $a('https://www.hcpc-uk.org/check-the-register/', 'HCPC Register') . '.',
+        'goc' => 'Optometrists and dispensing opticians must be registered with the General Optical Council. You can find its register through the ' . $a('https://professionalstandards.org.uk/check-practitioners/practitioner', 'Professional Standards Authority') . '.',
+        'bacp' => 'Counsellor and therapist are not protected titles. Look for someone on a register approved by the ' . $a('https://professionalstandards.org.uk/check-practitioners/practitioner', 'Professional Standards Authority') . ', such as BACP or UKCP. Practitioner psychologists are on the HCPC Register.',
+        'cqc' => 'Ask about training, insurance and who pays them. Care homes and home care firms in England are registered with the Care Quality Commission, which publishes inspection ratings.',
+        'rcvs' => 'Look up the vet or practice on ' . $a('https://findavet.rcvs.org.uk/', 'Find a Vet') . ', run by the Royal College of Veterinary Surgeons.',
+        'arb' => 'The title is protected. Check the Architects Register, which you can reach from the ' . $a('https://www.planningportal.co.uk/planning/planning-applications/find-a-trade-professional/', 'Planning Portal') . '.',
+        'rics' => 'Look for a chartered surveyor and check the name with ' . $a('https://www.rics.org/find-a-member', 'RICS') . '.',
+        'rtpi' => 'Look for a chartered town planner who belongs to the Royal Town Planning Institute. The ' . $a('https://www.planningportal.co.uk/planning/planning-applications/find-a-trade-professional/', 'Planning Portal') . ' links to its directory.',
+        'trans' => 'Look for a member of the Institute of Translation and Interpreting or the Chartered Institute of Linguists.',
+        'ifoa' => 'Look for a Fellow of the Institute and Faculty of Actuaries. It has a public directory.',
+        'fun' => 'Funeral directors are not licensed. Look for a member of NAFD or SAIF, which have codes of practice. Prepaid plan providers must be on the ' . $a('https://register.fca.org.uk/s/', 'Financial Services Register') . '.',
+        default => 'There is no licence for this work. Ask for two recent clients you can ring, proof of insurance and membership of a professional body, then check each one.',
+    };
+}
+
+/** Searches that belong to a profession, so the profession page can link to them. */
+function ps_hub_searches(string $slug): array
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        foreach (glob(PS_ROOT . '/pages/keywords/*.md') ?: [] as $file) {
+            $f = ps_parse_front_matter((string) file_get_contents($file));
+            $map[basename(rtrim((string) ($f['hub'] ?? ''), '/'))][basename($file, '.md')] = (string) preg_replace('/\s*\|.*$/', '', (string) ($f['title'] ?? ''));
+        }
+    }
+    return $map[$slug] ?? [];
+}
+
+/** @return array{html:string,h2:list<string>} */
 function ps_client_facing_article(string $slug, string $kind = 'hub'): array
 {
+    $h = ps_hubs()[$slug] ?? throw new RuntimeException('no words for ' . $slug);
     $group = ps_vertical_group($slug);
-    $label = ps_profession_label_from_slug($slug);
-    $g = ps_group_label($group);
-    $need = ps_profession_cta_noun($group);
-    $seed = crc32($slug . '|' . $kind);
-
-    $sectionPool = [
-        'What clients usually need' => "People looking for {$label} support often start with a practical problem: a transaction, an appointment, a filing deadline, a remortgage, or a cover review. iComply captures that problem in plain language so a practice can respond without guessing.",
-        'How we match locally' => "Location matters. We ask for your town or region and factor travel, remote options and practice capacity. We do not invent a staffed office on every high street — we match honestly to firms that can help.",
-        'What a good brief includes' => "A useful enquiry names the profession, the problem in one or two sentences, timing, and how to reach you. Leave confidential files out of the first message; the practice will collect detail securely later.",
-        'For practices receiving introductions' => "{$label} practices that want client demand should tell us specialty, locations and weekly capacity. Introductions are scoped for fit — not spray-and-pray marketing lists dressed up as leads.",
-        'Boundaries you can trust' => "iComply is the middleman. We do not act as your solicitor, clinician, accountant or authorised adviser. Regulated work stays with the practice you choose to instruct after introduction.",
-        'Pricing honesty — POA' => "Fees are set by the practice you choose and are price on application (POA), quoted once they understand your matter. Enquiring with iComply is free.",
-        'After you are connected' => "Once introduced, the practice owns the relationship. They confirm scope, diaries and fees under their own terms. We may lightly follow up to learn whether the introduction landed well.",
-        'When we cannot match yet' => "If specialty or capacity is missing in your area, we say so rather than force a poor fit. You can update the brief or widen location preferences and try again.",
-        'How this differs from directories' => "A directory gives you a long list to work through. iComply takes your brief and introduces {$g} who suit it, so you can compare a quote rather than call round.",
-        'Preparing for the first conversation' => "Have dates, reference numbers and basic goals ready for the practice. Clients who prepare a short timeline usually get clearer first replies from busy professionals.",
-        'Multi-site and sole desks' => "Large firms and sole practitioners both receive introductions when capacity allows. Matching notes include how you prefer to be contacted and whether evening or remote appointments help.",
-        'Privacy and sensitive matters' => "Share enough to match, not your entire file. Employment disputes, health concerns and financial details deserve care — the practice will guide what to send once engaged.",
-    ];
-
-    $keys = array_keys($sectionPool);
-    $h2s = [];
-    $html = ps_hero_cta_html($group);
-    $html .= '<p>Looking for <strong>' . ps_h($label) . '</strong>? iComply Professional Services connects end clients with ' . ps_h($g) . '. Tell us what you need — we introduce a suitable UK practice. Practices receive the lead. Quotes are <strong>POA</strong>.</p>';
-    $html .= ps_figure_row_html($label);
-
-    $count = 7;
-    for ($i = 0; $i < $count; $i++) {
-        $idx = (int) (($seed + $i * 7) % count($keys));
-        // rotate uniquely by swapping with i
-        $idx = ($idx + $i) % count($keys);
-        $heading = $keys[$idx] . ' — ' . $label;
-        // ensure uniqueness across pages by including slug-derived token without looking like ops
-        if ($kind === 'keyword') {
-            $heading = $keys[$idx] . ' for ' . $label;
+    $list = static fn (string $v): string => '<ul>' . implode('', array_map(static fn (string $x): string => '<li>' . ps_h(trim($x)) . '</li>', explode(';', $v))) . '</ul>';
+    $html = ps_hero_cta_html($group, $h['noun'])
+        . '<p>' . ps_h($h['lead']) . '</p>'
+        . '<h2>What they can help with</h2>' . $list($h['does'])
+        . ps_figure_row_html($h['h1'], $group)
+        . '<h2>What to ask before you choose</h2>' . $list($h['ask'])
+        . '<h2>How they charge</h2><p>' . ps_h($h['fees']) . '</p>'
+        . '<h2>How to check them</h2><p>' . ps_register_text($h['reg']) . '</p>'
+        . '<h2>Good to know</h2><p>' . ps_h($h['know']) . '</p>'
+        . ps_service_delivery_html($h['h1'], $group);
+    $links = ps_hub_searches($slug);
+    if ($links !== []) {
+        asort($links);
+        $html .= '<h2>Help with something specific</h2><ul class="hub-index-list">';
+        foreach ($links as $k => $t) {
+            $html .= '<li><a href="/keywords/' . ps_h($k) . '/">' . ps_h($t) . '</a></li>';
         }
-        // disambiguate hubs/keywords with slight wording variants
-        $variant = (int) (($seed >> ($i * 3)) % 3);
-        if ($variant === 1) {
-            $heading = str_replace('—', ':', $heading);
-        } elseif ($variant === 2 && $kind === 'hub') {
-            $heading = $label . ': ' . $keys[$idx];
-        }
-        $h2s[] = $heading;
-        $body = $sectionPool[$keys[$idx]];
-        $extra = ' For ' . $label . ', that means clearer introductions and fewer wasted calls on both sides. '
-            . 'Clients stay in control of whether to proceed; practices stay responsible for regulated delivery. '
-            . 'If you already know you need ' . $need . ', include that in your enquiry on the contact page.';
-        $html .= '<h2>' . ps_h($heading) . '</h2>';
-        $html .= '<p>' . ps_h($body . $extra) . '</p>';
-        $html .= '<p>' . ps_h('People searching for ' . $label . ' near them want a calm next step, not a sales script. We keep the path simple: enquire, clarify, connect. Nationwide coverage intent is real; invented branch claims are not.') . '</p>';
-        if ($i === 2) {
-            $html .= ps_mid_cta_html($group);
-        }
+        $html .= '</ul>';
     }
-
-    $html .= ps_service_delivery_html($label, $group);
-    $html .= ps_faq_markup(ps_human_faqs($label, $group));
-    $html .= '<aside class="convert-inline"><p><strong>Ready?</strong> <a class="cta cta-primary" href="/contact/">Enquire — we connect you</a></p></aside>';
-
-    // Pad if needed with unique closing prose
-    $guard = 0;
-    while (ps_word_count($html) < 820 && $guard < 6) {
-        $html .= '<p>' . ps_h(
-            'Additional guidance for ' . $label . ' introductions (' . ($guard + 1) . '): keep your first message short, name your town, '
-            . 'and state whether the need is routine or urgent. Practices respond faster when the brief is specific. '
-            . 'iComply remains the middleman connecting clients with ' . $g . ' — never a substitute for regulated advice.'
-        ) . '</p>';
-        $guard++;
-    }
-
-    return ['html' => $html, 'h2' => $h2s];
+    $html .= ps_faq_markup(ps_human_faqs($h['h1'], $group));
+    return ['html' => $html, 'h2' => ['What they can help with', 'What to ask before you choose', 'How they charge', 'How to check them', 'Good to know']];
 }
 
 function ps_path_vertical(string $path): array

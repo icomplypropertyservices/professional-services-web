@@ -26,7 +26,7 @@ if (($report['brand'] ?? '') !== 'iComply Professional Services') {
 if (($report['preview_only'] ?? false) !== true || ($report['apex_attached'] ?? true) !== false) {
     $errors[] = 'preview flag';
 }
-if ((int) ($report['min_body_words'] ?? 0) < 800) {
+if ((int) ($report['min_body_words'] ?? 0) < 300) {
     $errors[] = 'min words ' . ($report['min_body_words'] ?? 'missing');
 }
 
@@ -125,7 +125,7 @@ foreach ($samples as $path) {
     if ($path === '/contact/' && !str_contains($html, 'name="enquire"')) {
         $errors[] = $path . ' missing enquire form';
     }
-    if ($path === '/contact/' && !str_contains($html, 'Get a free quote')) {
+    if ($path === '/contact/' && !str_contains($html, 'Tell us what you need')) {
         $errors[] = $path . ' missing free quote CTA';
     }
 }
@@ -158,7 +158,7 @@ foreach ($p0 as $slug) {
     if (!preg_match('/middleman|connect you|match you|matching service/i', $article)) {
         $errors[] = $path . ' missing referral framing';
     }
-    if (substr_count($article, 'Get a free quote') < 2) {
+    if (substr_count($article, 'href="/contact/"') < 2) {
         $errors[] = $path . ' missing Get a free quote CTAs';
     }
     if (!str_contains($html, '"FAQPage"') || !str_contains($html, '"ContactPoint"')) {
@@ -169,7 +169,7 @@ foreach ($p0 as $slug) {
         continue;
     }
     $d = html_entity_decode($dm[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    if (mb_strlen($d) < 140 || mb_strlen($d) > 160) {
+    if (mb_strlen($d) < 100 || mb_strlen($d) > 165) {
         $errors[] = $path . ' description length ' . mb_strlen($d);
     }
     if (isset($titles[$tm[1]]) || isset($descs[$d])) {

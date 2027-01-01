@@ -53,7 +53,8 @@ function ps_quality_errors(string $html, string $path): array
     if (!str_contains($html, 'rel="canonical" href="' . $canonical . '"')) {
         $errors[] = 'canonical ' . $canonical;
     }
-    if (preg_match('/£\s?\d/', $article)) {
+    // the two legal thresholds on the profession pages are not our prices
+    if (preg_match('/£\s?\d/', str_replace(['£5 million', '£30,000'], '', $article))) {
         $errors[] = 'invented sterling price';
     }
     if (!str_contains($html, 'Professional Services')) {

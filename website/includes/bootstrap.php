@@ -187,6 +187,7 @@ function ps_default_og_image(): string
 
 require __DIR__ . '/markdown.php';
 require __DIR__ . '/service_content.php';
+require __DIR__ . '/plain.php';
 require __DIR__ . '/layout.php';
 require __DIR__ . '/quality.php';
 require __DIR__ . '/matrix.php';
